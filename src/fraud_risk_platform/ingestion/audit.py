@@ -599,7 +599,7 @@ def write_report(
     report_output.parent.mkdir(parents=True, exist_ok=True)
     with report_output.open("w", encoding="utf-8") as fh:
         json.dump(report, fh, indent=2, ensure_ascii=False)
-        fh.write("\\n")
+        fh.write("\n")
     if markdown_output is not None:
         markdown_output.parent.mkdir(parents=True, exist_ok=True)
         lines = [
@@ -626,7 +626,7 @@ def write_report(
         if report.get("reject_reason"):
             lines.extend(["## Reject Reason", report["reject_reason"], ""])
         with markdown_output.open("w", encoding="utf-8") as fh:
-            fh.write("\\n".join(lines))
+            fh.write("\n".join(lines))
 
 
 def main(argv: list[str] | None = None) -> int:

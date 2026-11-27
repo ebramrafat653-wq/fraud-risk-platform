@@ -10,21 +10,20 @@ publisher: null          # To be verified against the exact downloaded version
 citation: null           # To be verified against the exact downloaded version
 version: null            # To be recorded after the source audit (Phase 1)
 release_date: null       # To be recorded after the source audit (Phase 1)
-retrieval_date: null     # To be recorded after the source audit (Phase 1)
+retrieval_date: "2026-11-27T19:56:20Z"
 license: UNKNOWN         # Unverified until the downloaded file is inspected
 redistribution: UNKNOWN  # Unverified until the downloaded file is inspected
 
 # -----------------------------------------------------------------------------
-# File metadata — populated by the Phase 1 source audit. Left null here because
-# the PaySim CSV is not available in this environment (executed locally on
-# Windows). Filled during the Colab run.
+# File metadata — populated from the verified Phase 1 Colab source audit
+# (GOOGLE_DRIVE_MOUNT).
 # -----------------------------------------------------------------------------
 file_metadata:
-  filename: null
-  byte_size: null
-  sha256: null
-  encoding: null
-  compression: null
+  filename: "PS_20174392719_1491204439457_log.csv"
+  byte_size: 493534783
+  sha256: "16910f90577b0d981bf8ff289714510bb89bc71bff7d3f220f024e287e4eea6b"
+  encoding: "utf-8"
+  compression: "none"
 
 # -----------------------------------------------------------------------------
 # Published claims — labelled SOURCE_CLAIM. These are reference claims from
@@ -45,13 +44,53 @@ published_claims:
     source_claim: true
 
 # -----------------------------------------------------------------------------
-# Observed statistics — strictly separate from published claims. Left null with
-# status NOT_YET_AUDITED until the Colab source audit runs. The tool only
-# proposes an observed_statistics block for human review; it never edits this
-# registry.
+# Observed statistics — strictly separate from published claims. Verified by
+# the Phase 1 source audit on Google Colab (GOOGLE_DRIVE_MOUNT) and passed
+# Gate P1.
 # -----------------------------------------------------------------------------
-observed_statistics: null
-observed_statistics_status: NOT_YET_AUDITED
+observed_statistics_status: VERIFIED
+observed_statistics:
+  storage_location: GOOGLE_DRIVE_MOUNT
+  retrieval_utc: "2026-11-27T19:56:20Z"
+  row_count: 6362620
+  fraud_positives: 8213
+  prevalence: 0.001291
+  fraud_by_type:
+    CASH_OUT: 4116
+    TRANSFER: 4097
+    PAYMENT: 0
+    CASH_IN: 0
+    DEBIT: 0
+  exact_duplicates: 0
+  business_key_collisions: 0
+  parser_warnings: []
+  p1_gate: PASS
+  splits:
+    TRAIN:
+      min_step: 1
+      max_step: 446
+      row_count: 6010949
+      positive_count: 5019
+    VAL_MODEL:
+      min_step: 447
+      max_step: 520
+      row_count: 71058
+      positive_count: 762
+    VAL_CAL:
+      min_step: 521
+      max_step: 594
+      row_count: 157033
+      positive_count: 778
+    VAL_THRESH:
+      min_step: 595
+      max_step: 669
+      row_count: 55054
+      positive_count: 816
+    OOT_TEST:
+      min_step: 670
+      max_step: 743
+      row_count: 68526
+      positive_count: 838
 
 # -----------------------------------------------------------------------------
 # Temporal semantics (§5.1, ADR-0002). `step` is a synthetic simulation step,

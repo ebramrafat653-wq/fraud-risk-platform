@@ -34,6 +34,10 @@ def is_colab() -> bool:
 
 def mount_drive(mount_point: str = "/content/drive") -> None:
     """Mount Google Drive if running in Colab."""
+    if Path(mount_point, "MyDrive").exists():
+        print(f"[colab_setup] Drive already mounted at {mount_point}.")
+        return
+
     try:
         from google.colab import drive
 
