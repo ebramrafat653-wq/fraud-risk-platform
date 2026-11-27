@@ -65,7 +65,11 @@ classifiers = [
 
 # Runtime dependencies are intentionally empty at Layer 1.
 # They will be added only when required by an implemented layer.
-dependencies = []
+dependencies = [
+    "duckdb>=1.5.6",
+    "pydantic>=2.14.1",
+    "pyyaml>=6.0.3",
+]
 
 
 # -----------------------------------------------------------------------------

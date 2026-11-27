@@ -1,0 +1,88 @@
+# =============================================================================
+# Data-quality rule registry — Draft (schema_version "0.1")
+# §7.2: every quality rule must state one action (ALLOW / WARN / QUARANTINE /
+# REJECT), a stable rule_id, rationale, and expected severity.
+# Draft rules are marked DRAFT pending Phase 1B observation.
+# =============================================================================
+schema_version: "0.1"
+
+rules:
+  # ---- Systemic / structural failures -> REJECT ----------------------------
+  - rule_id: QR-SCHEMA-MISMATCH
+    action: REJECT
+    severity: critical
+    rationale: "Unsupported required schema or systemic parser failure prevents "
+               "publication of the affected run (§7.2 REJECT semantics)."
+    applies_to: "file / run level"
+
+  - rule_id: QR-DUPLICATE_SOURCE_LOCATOR
+    action: REJECT
+    severity: critical
+    rationale: "Duplicate source locators (`source_record_id`) cause a "
+               "controlled run failure at Silver (§7.2)."
+    applies_to: "source_record_id"
+
+  # ---- Row-level / parse issues -> QUARANTINE ------------------------------
+  - rule_id: QR-AMOUNT-NONFINITE
+    action: QUARANTINE
+    severity: high
+    rationale: "Unparseable, negative or non-finite `amount` is unsafe for "
+               "Silver (§7.2 QUARANTINE semantics)."
+    applies_to: "amount"
+
+  - rule_id: QR-LABEL-INVALID
+    action: QUARANTINE
+    severity: high
+    rationale: "`isFraud` not in {0, 1} is an invalid label (§7.2)."
+    applies_to: "isFraud"
+
+  - rule_id: QR-STEP-NONINTEGRAL
+    action: QUARANTINE
+    severity: high
+    rationale: "Non-integral or out-of-range `step` breaks temporal semantics "
+               "(§5.1, ADR-0002)."
+    applies_to: "step"
+
+  - rule_id: QR-TYPE-UNKNOWN
+    action: QUARANTINE
+    severity: high
+    rationale: "Unknown `type` value is outside the observed source domain "
+               "(§7.2 example checks)."
+    applies_to: "type"
+
+  - rule_id: QR-NULL-REQUIRED-IDENTIFIER
+    action: QUARANTINE
+    severity: high
+    rationale: "Null required identifiers are unsafe for Silver (§7.2)."
+    applies_to: "source_record_id, source_file_sha256"
+
+  # ---- Business-key collision -> WARN (retained in Silver) -----------------
+  - rule_id: QR-BUSINESS-KEY-COLLISION
+    action: WARN
+    severity: medium
+    rationale: "Repeated business keys are flagged for investigation, not "
+               "automatically treated as duplicates; retained in Silver "
+               "(§7.2, §7.6)."
+    applies_to: "step, type, amount, nameOrig, nameDest"
+
+  # ---- DRAFT rules pending Phase 1B observation ----------------------------
+  - rule_id: QR-ISFLAGGEDFRAUD-DOMAIN
+    action: DRAFT
+    severity: low
+    rationale: "`isFlaggedFraud` domain rule is deferred to Phase 1B; excluded "
+               "from predictors by default (§5.1, §9.1, ADR-0004)."
+    applies_to: "isFlaggedFraud"
+
+  - rule_id: QR-NULL-NEGATIVE-BALANCE
+    action: DRAFT
+    severity: low
+    rationale: "Null / negative balance-column handling is deferred to Phase "
+               "1B; excluded from predictors by default (§5.1, §9.1)."
+    applies_to: "oldbalanceOrg, newbalanceOrig, oldbalanceDest, newbalanceDest"
+
+  - rule_id: QR-AMOUNT-ZERO
+    action: DRAFT
+    severity: low
+    rationale: "Decision on WARN vs ALLOW for `amount == 0` rows is deferred "
+               "to Phase 1B observation."
+    applies_to: "amount"

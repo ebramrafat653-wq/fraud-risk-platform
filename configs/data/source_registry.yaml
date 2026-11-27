@@ -1,0 +1,127 @@
+# =============================================================================
+# Source registry — Fraud & Risk Platform (DOC-ARCH-000 v4.2.0)
+# §5.3: every imported source must have a registry entry, stored in version
+# control without embedding the dataset itself.
+# =============================================================================
+dataset_id: paysim
+name: PaySim Synthetic Financial Datasets for Fraud Detection
+landing_page: https://www.kaggle.com/datasets/ealaxi/paysim1
+publisher: null          # To be verified against the exact downloaded version
+citation: null           # To be verified against the exact downloaded version
+version: null            # To be recorded after the source audit (Phase 1)
+release_date: null       # To be recorded after the source audit (Phase 1)
+retrieval_date: null     # To be recorded after the source audit (Phase 1)
+license: UNKNOWN         # Unverified until the downloaded file is inspected
+redistribution: UNKNOWN  # Unverified until the downloaded file is inspected
+
+# -----------------------------------------------------------------------------
+# File metadata — populated by the Phase 1 source audit. Left null here because
+# the PaySim CSV is not available in this environment (executed locally on
+# Windows). Filled during the Colab run.
+# -----------------------------------------------------------------------------
+file_metadata:
+  filename: null
+  byte_size: null
+  sha256: null
+  encoding: null
+  compression: null
+
+# -----------------------------------------------------------------------------
+# Published claims — labelled SOURCE_CLAIM. These are reference claims from
+# published descriptions, NOT verified facts about the local download.
+# -----------------------------------------------------------------------------
+published_claims:
+  - label: row_count
+    value: 6362620
+    source_claim: true
+  - label: column_count
+    value: 11
+    source_claim: true
+  - label: fraud_labels
+    value: 8213
+    source_claim: true
+  - label: prevalence
+    value: "~0.1291%"
+    source_claim: true
+
+# -----------------------------------------------------------------------------
+# Observed statistics — strictly separate from published claims. Left null with
+# status NOT_YET_AUDITED until the Colab source audit runs. The tool only
+# proposes an observed_statistics block for human review; it never edits this
+# registry.
+# -----------------------------------------------------------------------------
+observed_statistics: null
+observed_statistics_status: NOT_YET_AUDITED
+
+# -----------------------------------------------------------------------------
+# Temporal semantics (§5.1, ADR-0002). `step` is a synthetic simulation step,
+# not a measured UTC timestamp.
+# -----------------------------------------------------------------------------
+temporal_semantics:
+  time_field: step
+  time_semantics: SYNTHETIC_STEP
+
+# -----------------------------------------------------------------------------
+# Label semantics (§5.1, §9.1).
+# -----------------------------------------------------------------------------
+label_semantics:
+  label_field: isFraud
+  label_provenance: SIMULATOR_GROUND_TRUTH
+  label_available_at: UNKNOWN
+
+# -----------------------------------------------------------------------------
+# Default excluded predictors (§5.1, §9.1, ADR-0004). These fields are excluded
+# from the default predictive feature set because the simulation's
+# fraud/cancellation behavior makes them problematic predictors.
+# -----------------------------------------------------------------------------
+default_excluded_predictors:
+  - isFlaggedFraud
+  - oldbalanceOrg
+  - newbalanceOrig
+  - oldbalanceDest
+  - newbalanceDest
+
+# -----------------------------------------------------------------------------
+# Expected source columns (11 total), in canonical order (§5.1).
+# -----------------------------------------------------------------------------
+expected_columns:
+  - step
+  - type
+  - amount
+  - nameOrig
+  - oldbalanceOrg
+  - newbalanceOrig
+  - nameDest
+  - oldbalanceDest
+  - newbalanceDest
+  - isFraud
+  - isFlaggedFraud
+
+# -----------------------------------------------------------------------------
+# Split determinism (§4 of Phase 1A task). Partition by sorted unique `step`
+# values. All records sharing a `step` stay in the same split.
+# -----------------------------------------------------------------------------
+split_rule:
+  strategy: sorted_unique_time_index
+  time_field: step
+  cumulative_fractions:
+    TRAIN: "3/5"      # 0.60
+    VAL_MODEL: "7/10" # 0.70
+    VAL_CAL: "4/5"    # 0.80
+    VAL_THRESH: "9/10" # 0.90
+    OOT_TEST: "1"     # 1.00
+  rounding: round_half_to_even
+  boundary_computation: round(n_unique_steps * fraction)
+  slicing:
+    TRAIN: steps[:b1]
+    VAL_MODEL: steps[b1:b2]
+    VAL_CAL: steps[b2:b3]
+    VAL_THRESH: steps[b3:b4]
+    OOT_TEST: steps[b4:]
+
+# -----------------------------------------------------------------------------
+# P1 numeric support gate (§10.3).
+# -----------------------------------------------------------------------------
+p1_support_gate:
+  min_positives_train: 100
+  min_positives_each_other_split: 50
