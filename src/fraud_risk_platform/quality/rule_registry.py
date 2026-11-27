@@ -14,7 +14,9 @@ from typing import Final
 import yaml
 
 #: Path to the quality rules config, resolved relative to the project root.
-QUALITY_RULES_PATH: Final[Path] = Path(__file__).resolve().parents[3] / "configs" / "quality" / "quality_rules.yaml"
+QUALITY_RULES_PATH: Final[Path] = (
+    Path(__file__).resolve().parents[3] / "configs" / "quality" / "quality_rules.yaml"
+)
 
 VALID_ACTIONS: Final[set[str]] = {"ALLOW", "WARN", "QUARANTINE", "REJECT", "DRAFT"}
 

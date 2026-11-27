@@ -12,8 +12,8 @@ _REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-import colab_setup
-import pytest
+import colab_setup  # noqa: E402
+import pytest  # noqa: E402
 
 
 def test_is_colab_false_locally() -> None:
@@ -51,4 +51,3 @@ def test_smoke_test_roundtrip(tmp_path: Path) -> None:
     # Ensure temp file was cleaned up
     remaining = list(test_dir.iterdir())
     assert len(remaining) == 0
-

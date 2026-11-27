@@ -102,9 +102,7 @@ class TestCheckEnvironment:
             "frp_evidence_root",
         }
 
-    def test_check_environment_reports_frp_roots(
-        self, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
+    def test_check_environment_reports_frp_roots(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Verify check_environment reports FRP_* root paths when set."""
         monkeypatch.setenv("FRP_DATA_ROOT", "/custom/data")
         monkeypatch.setenv("FRP_MODELS_ROOT", "/custom/models")

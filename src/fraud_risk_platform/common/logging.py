@@ -230,23 +230,23 @@ def setup_logging(
         # ---------------------------------------------------------------------
         # Take explicit ownership of the root logger
         # ---------------------------------------------------------------------
-        # Host environments like pytest, Jupyter, or Colab often install their 
-        # own handlers on the root logger. If we rely on logging.basicConfig 
-        # with force=False, it will silently do nothing when it detects existing 
+        # Host environments like pytest, Jupyter, or Colab often install their
+        # own handlers on the root logger. If we rely on logging.basicConfig
+        # with force=False, it will silently do nothing when it detects existing
         # handlers.
-        # 
-        # To ensure predictable behavior and satisfy application-boundary 
-        # ownership, we manually clear existing handlers and configure the root 
+        #
+        # To ensure predictable behavior and satisfy application-boundary
+        # ownership, we manually clear existing handlers and configure the root
         # logger directly.
         # ---------------------------------------------------------------------
         root_logger = logging.getLogger()
-        
+
         # Clear any existing handlers (e.g., pytest's LogCaptureHandler)
         for handler in root_logger.handlers[:]:
             root_logger.removeHandler(handler)
-            
+
         root_logger.setLevel(level)
-        
+
         for handler in handlers:
             root_logger.addHandler(handler)
 
