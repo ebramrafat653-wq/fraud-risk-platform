@@ -1,0 +1,195 @@
+# =============================================================================
+# Feature Registry — Gold Point-in-Time Dataset (DOC-ARCH-000 v4.2.0 §9)
+# =============================================================================
+feature_registry_version: "1.0"
+supported_silver_schema_major: 1
+
+# Explicitly forbidden target/rule columns — NEVER allowed in predictor matrix.
+forbidden_target_and_rule_columns:
+  - isFraud
+  - label_value
+  - isFlaggedFraud
+  - is_flagged_fraud_benchmark
+
+# Approved stateless request-time baseline predictors (§9.1, §9.4, ADR-0009).
+approved_baseline_predictors:
+  - name: amount_log1p
+    group: request_time
+    dtype: DOUBLE
+    source_fields: [amount]
+    window: null
+    null_handling: "0.0 if amount == 0"
+    eligibility: APPROVED_BASELINE
+  - name: is_amount_zero
+    group: request_time
+    dtype: INTEGER
+    source_fields: [amount]
+    window: null
+    null_handling: "non-null (0 or 1)"
+    eligibility: APPROVED_BASELINE
+  - name: is_type_cash_in
+    group: request_time
+    dtype: INTEGER
+    source_fields: [type]
+    window: null
+    null_handling: "non-null (0 or 1)"
+    eligibility: APPROVED_BASELINE
+  - name: is_type_cash_out
+    group: request_time
+    dtype: INTEGER
+    source_fields: [type]
+    window: null
+    null_handling: "non-null (0 or 1)"
+    eligibility: APPROVED_BASELINE
+  - name: is_type_debit
+    group: request_time
+    dtype: INTEGER
+    source_fields: [type]
+    window: null
+    null_handling: "non-null (0 or 1)"
+    eligibility: APPROVED_BASELINE
+  - name: is_type_payment
+    group: request_time
+    dtype: INTEGER
+    source_fields: [type]
+    window: null
+    null_handling: "non-null (0 or 1)"
+    eligibility: APPROVED_BASELINE
+  - name: is_type_transfer
+    group: request_time
+    dtype: INTEGER
+    source_fields: [type]
+    window: null
+    null_handling: "non-null (0 or 1)"
+    eligibility: APPROVED_BASELINE
+  - name: is_dest_merchant
+    group: request_time
+    dtype: INTEGER
+    source_fields: [nameDest]
+    window: null
+    null_handling: "1 if nameDest starts with 'M' else 0"
+    eligibility: APPROVED_BASELINE
+
+# Strictly causal point-in-time entity-history features (§9.2: history_time < current_step).
+# Computed via RANGE BETWEEN <W> PRECEDING AND 1 PRECEDING on event_time_index.
+# Deferred from stateless core API until a versioned online state store exists (§9.4).
+point_in_time_history_features:
+  - name: orig_tx_count_1h
+    entity: nameOrig
+    window_steps: 1
+    aggregation: COUNT
+    eligibility: POINT_IN_TIME_OFFLINE_ONLY
+  - name: orig_tx_sum_amount_1h
+    entity: nameOrig
+    window_steps: 1
+    aggregation: SUM(amount)
+    eligibility: POINT_IN_TIME_OFFLINE_ONLY
+  - name: orig_tx_mean_amount_1h
+    entity: nameOrig
+    window_steps: 1
+    aggregation: AVG(amount)
+    eligibility: POINT_IN_TIME_OFFLINE_ONLY
+  - name: orig_tx_count_24h
+    entity: nameOrig
+    window_steps: 24
+    aggregation: COUNT
+    eligibility: POINT_IN_TIME_OFFLINE_ONLY
+  - name: orig_tx_sum_amount_24h
+    entity: nameOrig
+    window_steps: 24
+    aggregation: SUM(amount)
+    eligibility: POINT_IN_TIME_OFFLINE_ONLY
+  - name: orig_tx_mean_amount_24h
+    entity: nameOrig
+    window_steps: 24
+    aggregation: AVG(amount)
+    eligibility: POINT_IN_TIME_OFFLINE_ONLY
+  - name: orig_tx_count_168h
+    entity: nameOrig
+    window_steps: 168
+    aggregation: COUNT
+    eligibility: POINT_IN_TIME_OFFLINE_ONLY
+  - name: orig_tx_sum_amount_168h
+    entity: nameOrig
+    window_steps: 168
+    aggregation: SUM(amount)
+    eligibility: POINT_IN_TIME_OFFLINE_ONLY
+  - name: orig_tx_mean_amount_168h
+    entity: nameOrig
+    window_steps: 168
+    aggregation: AVG(amount)
+    eligibility: POINT_IN_TIME_OFFLINE_ONLY
+  - name: amount_to_orig_mean_24h_ratio
+    entity: nameOrig
+    window_steps: 24
+    aggregation: "amount / orig_tx_mean_amount_24h (NULL if mean <= 0 or no history)"
+    eligibility: POINT_IN_TIME_OFFLINE_ONLY
+  - name: dest_tx_count_1h
+    entity: nameDest
+    window_steps: 1
+    aggregation: COUNT
+    eligibility: POINT_IN_TIME_OFFLINE_ONLY
+  - name: dest_tx_sum_amount_1h
+    entity: nameDest
+    window_steps: 1
+    aggregation: SUM(amount)
+    eligibility: POINT_IN_TIME_OFFLINE_ONLY
+  - name: dest_tx_mean_amount_1h
+    entity: nameDest
+    window_steps: 1
+    aggregation: AVG(amount)
+    eligibility: POINT_IN_TIME_OFFLINE_ONLY
+  - name: dest_tx_count_24h
+    entity: nameDest
+    window_steps: 24
+    aggregation: COUNT
+    eligibility: POINT_IN_TIME_OFFLINE_ONLY
+  - name: dest_tx_sum_amount_24h
+    entity: nameDest
+    window_steps: 24
+    aggregation: SUM(amount)
+    eligibility: POINT_IN_TIME_OFFLINE_ONLY
+  - name: dest_tx_mean_amount_24h
+    entity: nameDest
+    window_steps: 24
+    aggregation: AVG(amount)
+    eligibility: POINT_IN_TIME_OFFLINE_ONLY
+  - name: dest_tx_count_168h
+    entity: nameDest
+    window_steps: 168
+    aggregation: COUNT
+    eligibility: POINT_IN_TIME_OFFLINE_ONLY
+  - name: dest_tx_sum_amount_168h
+    entity: nameDest
+    window_steps: 168
+    aggregation: SUM(amount)
+    eligibility: POINT_IN_TIME_OFFLINE_ONLY
+  - name: dest_tx_mean_amount_168h
+    entity: nameDest
+    window_steps: 168
+    aggregation: AVG(amount)
+    eligibility: POINT_IN_TIME_OFFLINE_ONLY
+  - name: amount_to_dest_mean_24h_ratio
+    entity: nameDest
+    window_steps: 24
+    aggregation: "amount / dest_tx_mean_amount_24h (NULL if mean <= 0 or no history)"
+    eligibility: POINT_IN_TIME_OFFLINE_ONLY
+
+# Diagnostic-only PaySim balance-artifact columns (ADR-0004, ADR-0010, §9.1).
+# Excluded from default baseline predictors; used only for Phase 4 diagnostic ablation.
+diagnostic_balance_features:
+  - name: diag_orig_balance_delta
+    formula: "newbalanceOrig - oldbalanceOrg"
+    eligibility: DIAGNOSTIC_ONLY_EXCLUDED_FROM_BASELINE
+  - name: diag_dest_balance_delta
+    formula: "newbalanceDest - oldbalanceDest"
+    eligibility: DIAGNOSTIC_ONLY_EXCLUDED_FROM_BASELINE
+  - name: diag_orig_balance_error
+    formula: "oldbalanceOrg - amount - newbalanceOrig"
+    eligibility: DIAGNOSTIC_ONLY_EXCLUDED_FROM_BASELINE
+  - name: diag_dest_balance_error
+    formula: "oldbalanceDest + amount - newbalanceDest"
+    eligibility: DIAGNOSTIC_ONLY_EXCLUDED_FROM_BASELINE
+  - name: diag_amount_to_oldbalance_orig_ratio
+    formula: "amount / oldbalanceOrg (NULL if oldbalanceOrg <= 0)"
+    eligibility: DIAGNOSTIC_ONLY_EXCLUDED_FROM_BASELINE
