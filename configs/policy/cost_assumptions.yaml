@@ -1,0 +1,44 @@
+# =============================================================================
+# Cost assumptions — ILLUSTRATIVE COST SIMULATION (DOC-ARCH-000 §11.2, ADR-0008)
+# =============================================================================
+# PaySim is synthetic and provides no observed economics. EVERY value below is
+# an ASSUMPTION chosen for a scenario simulation, not a measured bank cost.
+# Results derived from this file must be labelled "illustrative cost simulation".
+# Changing any value requires a new model release (the file hash is recorded).
+cost_assumptions_version: "1.0"
+simulation_label: ILLUSTRATIVE_COST_SIMULATION
+currency_unit: "PaySim monetary units (same unit as the `amount` column)"
+
+# fraud_loss(amount) = min(max(amount, 0) * fraud_loss_fraction, fraud_exposure_cap)
+#                      + fixed_fraud_incident_cost
+parameters:
+  fraud_loss_fraction:
+    value: 1.0
+    unit: "fraction of transaction amount"
+    kind: ASSUMED
+    definition: "Share of the amount lost if a fraudulent transaction bypasses controls."
+  fraud_exposure_cap:
+    value: 1000000.0
+    unit: "PaySim monetary units"
+    kind: ASSUMED
+    definition: "Modelling cap on amount-based fraud exposure per transaction."
+  fixed_fraud_incident_cost:
+    value: 100.0
+    unit: "PaySim monetary units per fraud row"
+    kind: ASSUMED
+    definition: "Per-fraud-row proxy for fixed handling cost (not an observed incident cost)."
+  legitimate_block_cost:
+    value: 25.0
+    unit: "PaySim monetary units per blocked legitimate transaction"
+    kind: ASSUMED
+    definition: "Friction/impact cost of blocking one legitimate transaction."
+  legitimate_block_cost_cap:
+    value: 100.0
+    unit: "PaySim monetary units"
+    kind: ASSUMED
+    definition: "Upper bound for legitimate_block_cost after validation."
+
+# Sensitivity analysis (§11.3): multipliers applied to legitimate_block_cost
+# (clipped to legitimate_block_cost_cap). The primary threshold uses 1.0.
+sensitivity:
+  legitimate_block_cost_multipliers: [0.5, 1.0, 2.0, 4.0]

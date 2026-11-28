@@ -102,10 +102,13 @@ def _normalize_layer_paths(product_subdir: str) -> tuple[str, str]:
     - ``"silver/runs"`` -> ``("silver", "silver/runs")``
     - ``"gold"`` -> ``("gold", "gold/runs")``
     - ``"runs"`` -> ``("", "runs")``
+    - ``"releases"`` -> ``("", "releases")`` (model releases, §8.2: pointer at root)
     """
     cleaned = product_subdir.strip("/").replace("\\", "/")
     if cleaned == "runs":
         return "", "runs"
+    if cleaned == "releases":
+        return "", "releases"
     if cleaned.endswith("/runs"):
         return cleaned[:-5], cleaned
     return cleaned, f"{cleaned}/runs"
