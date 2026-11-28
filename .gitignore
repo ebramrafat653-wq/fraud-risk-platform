@@ -167,3 +167,4 @@ __pypackages__/
 !README.md
 !Makefile
 !dvc.yaml
+.vs/
