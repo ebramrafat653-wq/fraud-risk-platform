@@ -33,6 +33,7 @@ class FeatureContract:
     features: tuple[str, ...]
     forbidden_columns: frozenset[str]
     diagnostic_features: frozenset[str]
+    approved_baseline: tuple[str, ...] = ()
 
 
 def validate_feature_list(
@@ -72,11 +73,14 @@ def load_feature_contract(path: Path | None = None) -> FeatureContract:
     forbidden = frozenset(doc.get("forbidden_target_and_rule_columns", []))
     diagnostic = frozenset(e["name"] for e in doc.get("diagnostic_balance_features", []))
     names: list[str] = []
+    baseline: list[str] = []
     for section in ("approved_baseline_predictors", "point_in_time_history_features"):
         entries = doc.get(section)
         if not entries:
             raise FeatureContractError(f"Registry section missing or empty: {section}")
         names.extend(str(e["name"]) for e in entries)
+        if section == "approved_baseline_predictors":
+            baseline.extend(str(e["name"]) for e in entries)
 
     features = validate_feature_list(names, forbidden, diagnostic)
     return FeatureContract(
@@ -84,4 +88,5 @@ def load_feature_contract(path: Path | None = None) -> FeatureContract:
         features=features,
         forbidden_columns=forbidden,
         diagnostic_features=diagnostic,
+        approved_baseline=tuple(baseline),
     )

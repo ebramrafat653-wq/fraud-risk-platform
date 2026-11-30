@@ -60,13 +60,25 @@ FAST_CFG = TrainingConfig(
 )
 SPLIT_SIZES = {"TRAIN": 3000, "VAL_MODEL": 800, "VAL_CAL": 800, "VAL_THRESH": 800}
 TYPES = ("cash_in", "cash_out", "debit", "payment", "transfer")
+STEP_OFFSET = {"TRAIN": 0, "VAL_MODEL": 100, "VAL_CAL": 200, "VAL_THRESH": 300, "OOT_TEST": 400}
+DIAG_COLS = (
+    "diag_orig_balance_delta",
+    "diag_dest_balance_delta",
+    "diag_orig_balance_error",
+    "diag_dest_balance_error",
+    "diag_amount_to_oldbalance_orig_ratio",
+)
 
 
 def _split_rows(rng: np.random.Generator, split: str, n: int, pos_scale: float) -> list[dict]:
     rows = []
     for i in range(n):
         t = int(rng.integers(0, len(TYPES)))
-        row: dict = {"source_record_id": f"{split}-{i}", "split": split, "event_time_index": i}
+        row: dict = {
+            "source_record_id": f"{split}-{i}",
+            "split": split,
+            "event_time_index": STEP_OFFSET[split] + i % 50,
+        }
         for name in FEATURES:
             row[name] = float(rng.lognormal(1.0, 1.0))
             if ("mean" in name or "ratio" in name) and rng.random() < 0.2:
@@ -80,8 +92,11 @@ def _split_rows(rng: np.random.Generator, split: str, n: int, pos_scale: float) 
             2.0 * (TYPES[t] == "transfer") + 0.4 * (row["amount_log1p"] - 8)
         )
         row["label_value"] = int(rng.random() < 1.0 / (1.0 + np.exp(-logit)))
-        row["diag_orig_balance_delta"] = float(row["label_value"]) * 1e6
-        row["is_flagged_fraud_benchmark"] = 0
+        for dn in DIAG_COLS:  # deterministic extras: no extra RNG draws
+            row[dn] = float(row["label_value"]) * 1e6 + i
+        row["type"] = TYPES[t].upper()
+        row["amount"] = float(np.expm1(row["amount_log1p"]))
+        row["is_flagged_fraud_benchmark"] = int(row["label_value"] == 1 and i % 5 == 0)
         rows.append(row)
     return rows
 
@@ -137,7 +152,13 @@ def make_gold(
     meta = {
         "approved_baseline_predictors": list(FEATURES[:8]),
         "point_in_time_history_features": list(FEATURES[8:]),
-        "split_boundaries": {s: {"min_step": 0, "max_step": 1} for s in counts},
+        "split_boundaries": {
+            s: {
+                "min_step": min(r["event_time_index"] for r in rows if r["split"] == s),
+                "max_step": max(r["event_time_index"] for r in rows if r["split"] == s),
+            }
+            for s in counts
+        },
     }
     meta_path = stage / "feature_metadata.json"
     meta_path.write_text(json.dumps(meta), encoding="utf-8")
