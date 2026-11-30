@@ -1,0 +1,27 @@
+services:
+  fraud-scoring-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: fraud-risk-platform-api:latest
+    container_name: fraud-scoring-api
+    ports:
+      - "8000:8000"
+    environment:
+      FRP_MODELS_ROOT: /app/models
+    volumes:
+      # Mount local models/ directory containing current.json and releases/<release_id>/
+      - ${FRP_MODELS_DIR:-./models}:/app/models:ro
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped

@@ -99,6 +99,35 @@ Endpoints:
 - `POST /score` — score one transaction (strict 28-feature Pydantic v2 contract; cold-start `null` ratios allowed; `diag_*` / extra / non-finite keys rejected with HTTP 422).
 - `POST /score/batch` — vectorized batch scoring (`records: [...]`).
 
+### 4. Run via Docker / Docker Compose (Production-Ready Serving)
+Ensure your local `models/` directory contains the published release structure:
+```text
+models/
+├── current.json
+└── releases/
+    └── model_20261128T235917Z_680f6b7c/
+        ├── manifest.json
+        ├── model_bundle.joblib
+        └── bundle_metadata.json
+```
+
+**Build and run with Docker:**
+```bash
+docker build -t fraud-risk-platform-api:latest .
+docker run --rm -p 8000:8000 \
+  -e FRP_MODELS_ROOT=/app/models \
+  -v "$(pwd)/models:/app/models:ro" \
+  fraud-risk-platform-api:latest
+```
+
+**Or run with Docker Compose:**
+```bash
+# Uses ./models by default (or override with FRP_MODELS_DIR=/path/to/models)
+docker compose up --build -d
+curl http://127.0.0.1:8000/health
+docker compose down
+```
+
 ---
 
 ## Key Documentation
